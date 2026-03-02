@@ -1,0 +1,1578 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>USDT永续 贵金属 / 美股期货 综合资金&持仓榜单</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      color-scheme: dark light;
+      --bg: #050816;
+      --bg-alt: #0b1020;
+      --card-bg: #111827;
+      --border: #1f2937;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.15);
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --warning: #eab308;
+      --shadow-soft: 0 18px 45px rgba(15, 23, 42, 0.75);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+      background: radial-gradient(circle at top, #0b1120 0, #020617 55%, #000 100%);
+      color: var(--text);
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1320px;
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.95), rgba(3, 7, 18, 0.98));
+      border-radius: 24px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      box-shadow: var(--shadow-soft);
+      padding: 20px 20px 18px;
+      backdrop-filter: blur(18px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .container::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(59, 130, 246, 0.14), transparent 55%),
+        radial-gradient(circle at 100% 0%, rgba(16, 185, 129, 0.16), transparent 55%),
+        radial-gradient(circle at 50% 115%, rgba(244, 114, 182, 0.1), transparent 55%);
+      opacity: 0.75;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .title-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 650;
+      letter-spacing: 0.03em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      color: var(--muted);
+      background: radial-gradient(circle at 0 0, rgba(59, 130, 246, 0.3), transparent 65%);
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .field-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 4px 8px;
+      border-radius: 999px;
+      background-color: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(55, 65, 81, 0.9);
+    }
+
+    select {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 12px;
+      padding: 3px 4px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    select option {
+      color: #0f172a;
+    }
+
+    input[type="number"] {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 12px;
+      padding: 3px 4px;
+      outline: none;
+      cursor: text;
+      width: 60px;
+    }
+
+    button {
+      border-radius: 999px;
+      border: 1px solid rgba(37, 99, 235, 0.8);
+      background: radial-gradient(circle at 0 0, rgba(96, 165, 250, 0.35), transparent 65%);
+      color: #dbeafe;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.6), 0 8px 18px rgba(15, 23, 42, 0.9);
+      transition: transform 0.08s ease-out, box-shadow 0.08s ease-out, background 0.12s ease-out;
+      white-space: nowrap;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.3), 0 12px 28px rgba(15, 23, 42, 0.95);
+      background: radial-gradient(circle at 0 0, rgba(129, 140, 248, 0.4), transparent 65%);
+    }
+
+    button:active {
+      transform: translateY(0);
+      box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.5), 0 6px 16px rgba(15, 23, 42, 0.9);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: default;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .button-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: radial-gradient(circle, #22c55e, #16a34a);
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.45), 0 0 12px rgba(34, 197, 94, 0.9);
+    }
+
+    .status-line {
+      margin: 8px 0 10px;
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .status-main {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-indicator {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: radial-gradient(circle, #22c55e, #16a34a);
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.35), 0 0 12px rgba(34, 197, 94, 0.85);
+    }
+
+    .status-indicator.loading {
+      background: radial-gradient(circle, #eab308, #ca8a04);
+      box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.3), 0 0 10px rgba(234, 179, 8, 0.85);
+    }
+
+    .status-indicator.error {
+      background: radial-gradient(circle, #ef4444, #b91c1c);
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.3), 0 0 10px rgba(239, 68, 68, 0.9);
+    }
+
+    .status-extra {
+      font-size: 11px;
+      opacity: 0.9;
+    }
+
+    .status-extra strong {
+      font-weight: 600;
+      color: #e5e7eb;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    @media (max-width: 980px) {
+      .grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .controls {
+        justify-content: flex-start;
+      }
+    }
+
+    .panel {
+      background: radial-gradient(circle at 0 0, rgba(59, 130, 246, 0.12), transparent 62%),
+        radial-gradient(circle at 100% 0, rgba(236, 72, 153, 0.16), transparent 52%),
+        linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(3, 7, 18, 0.98));
+      border-radius: 18px;
+      border: 1px solid rgba(55, 65, 81, 0.95);
+      box-shadow: inset 0 1px 0 rgba(148, 163, 184, 0.32),
+        0 14px 28px rgba(15, 23, 42, 0.92);
+      padding: 10px 10px 8px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .panel.secondary {
+      background: radial-gradient(circle at 0 0, rgba(56, 189, 248, 0.15), transparent 60%),
+        radial-gradient(circle at 100% 0, rgba(34, 197, 94, 0.16), transparent 50%),
+        linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(2, 6, 23, 0.98));
+    }
+
+    .panel::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% -40%, rgba(248, 250, 252, 0.16), transparent 70%);
+      mix-blend-mode: soft-light;
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .panel-title {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .panel-title-main {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .panel-title-sub {
+      font-size: 11px;
+      color: rgba(209, 213, 219, 0.8);
+    }
+
+    .chip {
+      font-size: 10px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.75);
+      background-color: rgba(15, 23, 42, 0.9);
+      color: rgba(209, 213, 219, 0.95);
+      white-space: nowrap;
+    }
+
+    .chip-bullish {
+      border-color: rgba(34, 197, 94, 0.85);
+      background: radial-gradient(circle, rgba(34, 197, 94, 0.23), rgba(15, 23, 42, 0.96));
+      color: #bbf7d0;
+    }
+
+    .chip-bearish {
+      border-color: rgba(239, 68, 68, 0.9);
+      background: radial-gradient(circle, rgba(239, 68, 68, 0.22), rgba(15, 23, 42, 0.96));
+      color: #fecaca;
+    }
+
+    .chip-multi {
+      border-color: rgba(129, 140, 248, 0.9);
+      background: radial-gradient(circle, rgba(129, 140, 248, 0.23), rgba(15, 23, 42, 0.96));
+      color: #e0e7ff;
+    }
+
+    .tag {
+      font-size: 9px;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background-color: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      color: rgba(209, 213, 219, 0.9);
+      text-transform: uppercase;
+    }
+
+    .table-wrapper {
+      border-radius: 12px;
+      background-color: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(31, 41, 55, 0.95);
+      box-shadow: inset 0 1px 0 rgba(148, 163, 184, 0.24);
+      overflow: hidden;
+      position: relative;
+      z-index: 1;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+
+    thead {
+      background: linear-gradient(90deg, rgba(15, 23, 42, 0.98), rgba(15, 23, 42, 0.9));
+    }
+
+    th,
+    td {
+      padding: 6px 8px;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    th {
+      font-weight: 550;
+      font-size: 11px;
+      color: rgba(209, 213, 219, 0.9);
+      border-bottom: 1px solid rgba(31, 41, 55, 0.95);
+    }
+
+    th:first-child,
+    td:first-child {
+      text-align: left;
+    }
+
+    tr:nth-child(even) td {
+      background-color: rgba(15, 23, 42, 0.92);
+    }
+
+    tr:nth-child(odd) td {
+      background-color: rgba(15, 23, 42, 0.98);
+    }
+
+    tr:hover td {
+      background-color: rgba(30, 64, 175, 0.65);
+    }
+
+    .symbol-cell {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 550;
+      letter-spacing: 0.02em;
+    }
+
+    .rank {
+      font-size: 10px;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #e5e7eb;
+      background-color: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(75, 85, 99, 0.9);
+    }
+
+    .rank.top {
+      background: radial-gradient(circle at 30% 0, rgba(250, 204, 21, 0.2), rgba(15, 23, 42, 0.98));
+      border-color: rgba(250, 204, 21, 0.85);
+      color: #facc15;
+    }
+
+    .rank.bottom {
+      background: radial-gradient(circle at 30% 0, rgba(248, 113, 113, 0.18), rgba(15, 23, 42, 0.98));
+      border-color: rgba(248, 113, 113, 0.85);
+      color: #fecaca;
+    }
+
+    .ratio-cell {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ratio-strong {
+      font-weight: 600;
+      color: #f97316;
+    }
+
+    .ratio-bull {
+      color: #22c55e;
+    }
+
+    .ratio-bear {
+      color: #f97316;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .footer {
+      margin-top: 10px;
+      font-size: 10px;
+      color: rgba(148, 163, 184, 0.9);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+    }
+
+    .footer strong {
+      color: rgba(226, 232, 240, 0.95);
+    }
+
+    .hint {
+      font-size: 10px;
+      color: rgba(148, 163, 184, 0.95);
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-block">
+        <h1>
+          Binance 全部 USDT 永续期货 综合资金 & 持仓榜单
+          <span class="badge">Funding + OI Smart View</span>
+        </h1>
+        <p class="subtitle">
+          统计 Binance 全部 USDT 本位永续合约：资金费率最高/最低 Top10，持仓增加/减少最多 Top10，并标记同时上榜 ≥ 2 个榜单的品种。
+        </p>
+      </div>
+      <div class="controls">
+        <!-- 当前版本不再做细分类筛选，默认统计全部 USDT 永续 -->
+        <button id="refreshBtn">
+          <span class="button-dot"></span>
+          <span>刷新数据</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="status-line">
+      <div class="status-main">
+        <span id="statusIndicator" class="status-indicator loading"></span>
+        <span id="statusText">正在加载交易对与资金费率/持仓数据...</span>
+      </div>
+      <div class="status-extra">
+        <span id="metaInfo">—</span>
+      </div>
+    </div>
+
+    <section class="panel" style="margin-bottom: 12px;">
+      <div class="panel-header">
+        <div class="panel-title">
+          <div class="panel-title-main">
+            特殊突破榜单
+            <span class="chip chip-bearish">回调机会</span>
+          </div>
+          <div class="panel-title-sub">
+            24h涨幅TOP30中，满足时间段内上涨超过阈值，但跌破Boll中轨的币种
+          </div>
+        </div>
+        <span class="tag">Boll Break</span>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; position: relative; z-index: 1; align-items: center; justify-content: space-between;">
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+          <div class="field-group">
+            <label>Boll周期:</label>
+            <select id="bollPeriodSelect">
+              <option value="15m">15分钟</option>
+              <option value="1h" selected>1小时</option>
+              <option value="4h">4小时</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label>时间范围(小时):</label>
+            <input type="number" id="timeRangeInput" value="72" min="1" max="168">
+          </div>
+          <div class="field-group">
+            <label>涨幅阈值(%):</label>
+            <input type="number" id="gainThresholdInput" value="25" min="1" max="100" step="1">
+          </div>
+          <button id="applyBollFilterBtn" style="padding: 4px 12px;">应用筛选</button>
+        </div>
+        <div style="font-size: 10px; color: rgba(148, 163, 184, 0.9); display: flex; flex-direction: column; gap: 2px; text-align: right;">
+          <div id="bollConfigInfo">当前配置：Boll周期 1小时 | 时间范围 72小时 | 涨幅阈值 25%</div>
+          <div id="bollLastUpdate">最后更新：—</div>
+          <div style="color: rgba(34, 197, 94, 0.9);">自动刷新：每30秒</div>
+        </div>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>交易对</th>
+              <th>24h涨幅</th>
+              <th>时段涨幅</th>
+              <th>当前价格</th>
+              <th>Boll中轨</th>
+              <th>距中轨</th>
+            </tr>
+          </thead>
+          <tbody id="bollBreakBody">
+            <tr>
+              <td colspan="6" class="muted" style="text-align: center; padding: 10px;">
+                正在加载数据...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="grid">
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <div class="panel-title-main">
+              资金费率最高 Top10
+              <span class="chip chip-bullish">多头资金压力</span>
+            </div>
+            <div class="panel-title-sub">
+              最新 8 小时资金费率与年化水平最高的合约，多头付费最多。
+            </div>
+          </div>
+          <span class="tag">Funding High</span>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>交易对</th>
+                <th>最新资金费率(8h)</th>
+                <th>年化资金费率</th>
+                <th>下次结算时间</th>
+                <th>类别</th>
+              </tr>
+            </thead>
+            <tbody id="frHighBody">
+              <tr>
+                <td colspan="5" class="muted" style="text-align: center; padding: 10px;">
+                  正在加载...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel secondary">
+        <div class="panel-header">
+          <div class="panel-title">
+            <div class="panel-title-main">
+              资金费率最低 Top10
+              <span class="chip chip-bearish">空头资金压力</span>
+            </div>
+            <div class="panel-title-sub">
+              最新 8 小时资金费率与年化水平最低（甚至为负）的合约，空头付费更多。
+            </div>
+          </div>
+          <span class="tag">Funding Low</span>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>交易对</th>
+                <th>最新资金费率(8h)</th>
+                <th>年化资金费率</th>
+                <th>下次结算时间</th>
+                <th>类别</th>
+              </tr>
+            </thead>
+            <tbody id="frLowBody">
+              <tr>
+                <td colspan="5" class="muted" style="text-align: center; padding: 10px;">
+                  正在加载...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <div class="panel-title-main">
+              持仓增加最多 Top10
+              <span class="chip chip-bullish">增仓最明显</span>
+            </div>
+            <div class="panel-title-sub">
+              近 24 小时（按 1h 持仓历史近似）持仓数量增幅最大的合约（按合约数量而非名义金额）。
+            </div>
+          </div>
+          <span class="tag">OI Increase</span>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>交易对</th>
+                <th>持仓变化数量</th>
+                <th>持仓变化%</th>
+                <th>当前持仓数量</th>
+                <th>24小时前持仓数量</th>
+              </tr>
+            </thead>
+            <tbody id="oiUpBody">
+              <tr>
+                <td colspan="5" class="muted" style="text-align: center; padding: 10px;">
+                  正在加载...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel secondary">
+        <div class="panel-header">
+          <div class="panel-title">
+            <div class="panel-title-main">
+              持仓减少最多 Top10
+              <span class="chip chip-bearish">减仓最明显</span>
+            </div>
+            <div class="panel-title-sub">
+              近 24 小时持仓数量跌幅最大的合约（按合约数量而非名义金额）。
+            </div>
+          </div>
+          <span class="tag">OI Decrease</span>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>交易对</th>
+                <th>持仓变化数量</th>
+                <th>持仓变化%</th>
+                <th>当前持仓数量</th>
+                <th>24小时前持仓数量</th>
+              </tr>
+            </thead>
+            <tbody id="oiDownBody">
+              <tr>
+                <td colspan="5" class="muted" style="text-align: center; padding: 10px;">
+                  正在加载...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel" style="margin-top: 10px;">
+      <div class="panel-header">
+        <div class="panel-title">
+          <div class="panel-title-main">
+            同时上榜 ≥ 2 个榜单的品种
+            <span class="chip chip-multi">综合强关注</span>
+          </div>
+          <div class="panel-title-sub">
+            在资金费率 / 持仓四大榜单中出现次数 ≥ 2 次的合约，更值得重点跟踪。
+          </div>
+        </div>
+        <span class="tag">Multi-List</span>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>交易对</th>
+              <th>上榜次数</th>
+              <th>涉及榜单</th>
+              <th>年化资金费率</th>
+              <th>持仓变化%</th>
+            </tr>
+          </thead>
+          <tbody id="multiBody">
+            <tr>
+              <td colspan="6" class="muted" style="text-align: center; padding: 10px;">
+                正在计算综合上榜情况...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="footer">
+      <div>
+        <strong>说明：</strong>
+        数据来源 Binance USDT 永续期货公开 API：
+        资金费率与溢价指数（<code>premiumIndex</code>）、持仓量统计（<code>openInterestHist</code>）。
+      </div>
+      <div>
+        <span id="lastUpdated">最后更新：—</span>
+      </div>
+    </div>
+    <div class="hint">
+      提示：此页面为纯前端静态页面，直接打开本地 <code>dashboard.html</code> 即可使用，无需后端服务。
+    </div>
+  </div>
+
+  <script>
+    // ==== 基本配置 ====
+    const EXCHANGE_INFO_URL = "https://fapi.binance.com/fapi/v1/exchangeInfo";
+    const PREMIUM_INDEX_URL = "https://fapi.binance.com/fapi/v1/premiumIndex";
+    const OPEN_INTEREST_URL = "https://fapi.binance.com/futures/data/openInterestHist";
+    const TICKER_24H_URL = "https://fapi.binance.com/fapi/v1/ticker/24hr";
+    const KLINES_URL = "https://fapi.binance.com/fapi/v1/klines";
+    const MAX_RANK = 10;
+
+    let cachedExchangeMeta = null;
+    let isLoading = false;
+    let bollAutoRefreshTimer = null;
+    let currentBollConfig = {
+      period: '1h',
+      timeRange: 72,
+      gainThreshold: 25
+    };
+
+    const refreshBtn = document.getElementById("refreshBtn");
+    const statusIndicator = document.getElementById("statusIndicator");
+    const statusText = document.getElementById("statusText");
+    const metaInfo = document.getElementById("metaInfo");
+    const lastUpdatedEl = document.getElementById("lastUpdated");
+    const frHighBody = document.getElementById("frHighBody");
+    const frLowBody = document.getElementById("frLowBody");
+    const oiUpBody = document.getElementById("oiUpBody");
+    const oiDownBody = document.getElementById("oiDownBody");
+    const multiBody = document.getElementById("multiBody");
+    const bollBreakBody = document.getElementById("bollBreakBody");
+    const applyBollFilterBtn = document.getElementById("applyBollFilterBtn");
+    const bollPeriodSelect = document.getElementById("bollPeriodSelect");
+    const timeRangeInput = document.getElementById("timeRangeInput");
+    const gainThresholdInput = document.getElementById("gainThresholdInput");
+    const bollConfigInfo = document.getElementById("bollConfigInfo");
+    const bollLastUpdate = document.getElementById("bollLastUpdate");
+
+    function setStatus({ text, state = "loading", extra = "" }) {
+      statusText.textContent = text;
+      statusIndicator.classList.remove("loading", "error");
+      if (state === "loading") {
+        statusIndicator.classList.add("loading");
+      } else if (state === "error") {
+        statusIndicator.classList.add("error");
+      }
+      metaInfo.innerHTML = extra || "—";
+    }
+
+    function formatPercent(value, digits = 4) {
+      const num = Number(value);
+      if (!Number.isFinite(num)) return "-";
+      return num.toFixed(digits) + "%";
+    }
+
+    function formatNumber(value) {
+      const num = Number(value);
+      if (!Number.isFinite(num)) return "-";
+      if (Math.abs(num) >= 1e9) return (num / 1e9).toFixed(2) + "B";
+      if (Math.abs(num) >= 1e6) return (num / 1e6).toFixed(2) + "M";
+      if (Math.abs(num) >= 1e3) return (num / 1e3).toFixed(2) + "K";
+      return num.toFixed(2);
+    }
+
+    function formatTime(ts) {
+      if (!ts) return "-";
+      const d = new Date(ts);
+      if (Number.isNaN(d.getTime())) return "-";
+      const pad = (n) => String(n).padStart(2, "0");
+      const Y = d.getFullYear();
+      const M = pad(d.getMonth() + 1);
+      const D = pad(d.getDate());
+      const h = pad(d.getHours());
+      const m = pad(d.getMinutes());
+      return `${Y}-${M}-${D} ${h}:${m}`;
+    }
+
+    async function fetchExchangeMeta() {
+      if (cachedExchangeMeta) return cachedExchangeMeta;
+
+      setStatus({
+        text: "正在从 Binance 获取 USDT 永续期货合约信息...",
+        state: "loading",
+      });
+
+      const res = await fetch(EXCHANGE_INFO_URL);
+      if (!res.ok) {
+        throw new Error(`获取交易对失败: HTTP ${res.status}`);
+      }
+      const data = await res.json();
+
+      const symbolsInfo =
+        (data.symbols || [])
+          .filter(
+            (s) =>
+              s.contractType === "PERPETUAL" &&
+              s.quoteAsset === "USDT" &&
+              s.status === "TRADING"
+          );
+
+      const metaBySymbol = new Map();
+      symbolsInfo.forEach((s) => {
+        // 简单分类：默认 other，可按需要扩展
+        const category = "other";
+        metaBySymbol.set(s.symbol, {
+          symbol: s.symbol,
+          baseAsset: s.baseAsset,
+          quoteAsset: s.quoteAsset,
+          underlyingType: s.underlyingType,
+          category,
+        });
+      });
+
+      cachedExchangeMeta = {
+        symbolsInfo,
+        metaBySymbol,
+      };
+      return cachedExchangeMeta;
+    }
+
+    async function fetchPremiumIndexAll() {
+      const res = await fetch(PREMIUM_INDEX_URL);
+      if (!res.ok) {
+        throw new Error(`获取资金费率失败: HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      if (!Array.isArray(data)) {
+        return [];
+      }
+      return data;
+    }
+
+    async function fetchOpenInterestChangeForSymbol(symbol) {
+      const url = new URL(OPEN_INTEREST_URL);
+      url.searchParams.set("symbol", symbol);
+      url.searchParams.set("period", "1h");
+      url.searchParams.set("limit", "48");
+
+      const res = await fetch(url.toString());
+      if (!res.ok) {
+        console.warn(`获取 ${symbol} 持仓历史失败: HTTP ${res.status}`);
+        return null;
+      }
+
+      let arr;
+      try {
+        arr = await res.json();
+      } catch (e) {
+        console.warn(`解析 ${symbol} 持仓历史数据失败:`, e);
+        return null;
+      }
+
+      if (!Array.isArray(arr) || arr.length < 2) return null;
+
+      const latest = arr[arr.length - 1];
+      const base = arr[0];
+
+      const latestQty = Number(latest.sumOpenInterest);
+      const baseQty = Number(base.sumOpenInterest);
+
+      if (!Number.isFinite(latestQty) || !Number.isFinite(baseQty) || baseQty === 0) {
+        return null;
+      }
+
+      const changeQty = latestQty - baseQty;
+      const changePct = (changeQty / baseQty) * 100;
+
+      return {
+        symbol,
+        changePct,
+        changeQty,
+        currentQty: latestQty,
+        baseQty,
+      };
+    }
+
+    async function fetchAllOpenInterestChanges(symbols) {
+      const results = [];
+      for (const symbol of symbols) {
+        try {
+          const item = await fetchOpenInterestChangeForSymbol(symbol);
+          if (item) results.push(item);
+        } catch (e) {
+          console.warn(`处理 ${symbol} 持仓变化时出错:`, e);
+        }
+      }
+      return results;
+    }
+
+    function clearTableBody(tbody, message = "无数据") {
+      tbody.innerHTML = "";
+      const tr = document.createElement("tr");
+      const td = document.createElement("td");
+      let colSpan = 1;
+      if (tbody === multiBody) {
+        colSpan = 5; // 交易对 / 次数 / 榜单 / 年化 / 持仓变化%
+      } else if (tbody === frHighBody || tbody === frLowBody) {
+        colSpan = 4; // 交易对 / 资金费率 / 年化 / 下次结算
+      } else if (tbody === oiUpBody || tbody === oiDownBody) {
+        colSpan = 5; // 交易对 / 变化数量 / 变化% / 当前数量 / 24h前数量
+      } else if (tbody === bollBreakBody) {
+        colSpan = 6; // 交易对 / 24h涨幅 / 时段涨幅 / 当前价格 / Boll中轨 / 距中轨
+      } else {
+        colSpan = 4;
+      }
+      td.colSpan = colSpan;
+      td.textContent = message;
+      td.style.textAlign = "center";
+      td.className = "muted";
+      td.style.padding = "10px";
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+    }
+
+    function renderFundingTable(tbody, rows, isHigh) {
+      tbody.innerHTML = "";
+      if (!rows.length) {
+        clearTableBody(tbody, "当前筛选条件下暂无资金费率数据");
+        return;
+      }
+
+      rows.forEach((item, idx) => {
+        const tr = document.createElement("tr");
+
+        const rankTd = document.createElement("td");
+        const rankSpan = document.createElement("span");
+        rankSpan.className =
+          "rank " + (isHigh ? "top" : "bottom");
+        rankSpan.textContent = String(idx + 1);
+
+        const symbolSpan = document.createElement("span");
+        symbolSpan.className = "symbol-cell";
+        symbolSpan.appendChild(rankSpan);
+        const textNode = document.createTextNode(" " + item.symbol);
+        symbolSpan.appendChild(textNode);
+
+        rankTd.appendChild(symbolSpan);
+        tr.appendChild(rankTd);
+
+        const frTd = document.createElement("td");
+        frTd.className =
+          "ratio-cell ratio-strong " + (item.fundingRate >= 0 ? "ratio-bull" : "ratio-bear");
+        frTd.textContent = formatPercent(item.fundingRate * 100, 4);
+        tr.appendChild(frTd);
+
+        const annualTd = document.createElement("td");
+        annualTd.className =
+          "ratio-cell ratio-strong " + (item.annualized >= 0 ? "ratio-bull" : "ratio-bear");
+        annualTd.textContent = formatPercent(item.annualized, 2);
+        tr.appendChild(annualTd);
+
+        const nextTd = document.createElement("td");
+        nextTd.className = "ratio-cell muted";
+        nextTd.textContent = formatTime(item.nextFundingTime);
+        tr.appendChild(nextTd);
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderOiTable(tbody, rows, isUp) {
+      tbody.innerHTML = "";
+      if (!rows.length) {
+        clearTableBody(tbody, "当前筛选条件下暂无持仓变化数据");
+        return;
+      }
+
+      rows.forEach((item, idx) => {
+        const tr = document.createElement("tr");
+
+        const rankTd = document.createElement("td");
+        const rankSpan = document.createElement("span");
+        rankSpan.className =
+          "rank " + (isUp ? "top" : "bottom");
+        rankSpan.textContent = String(idx + 1);
+
+        const symbolSpan = document.createElement("span");
+        symbolSpan.className = "symbol-cell";
+        symbolSpan.appendChild(rankSpan);
+        const textNode = document.createTextNode(" " + item.symbol);
+        symbolSpan.appendChild(textNode);
+
+        rankTd.appendChild(symbolSpan);
+        tr.appendChild(rankTd);
+
+        const chQtyTd = document.createElement("td");
+        chQtyTd.className =
+          "ratio-cell ratio-strong " + (item.changeQty >= 0 ? "ratio-bull" : "ratio-bear");
+        chQtyTd.textContent = formatNumber(item.changeQty);
+        tr.appendChild(chQtyTd);
+
+        const chPctTd = document.createElement("td");
+        chPctTd.className =
+          "ratio-cell ratio-strong " + (item.changePct >= 0 ? "ratio-bull" : "ratio-bear");
+        chPctTd.textContent = formatPercent(item.changePct, 2);
+        tr.appendChild(chPctTd);
+
+        const curTd = document.createElement("td");
+        curTd.className = "ratio-cell";
+        curTd.textContent = formatNumber(item.currentQty);
+        tr.appendChild(curTd);
+
+        const baseTd = document.createElement("td");
+        baseTd.className = "ratio-cell";
+        baseTd.textContent = formatNumber(item.baseQty);
+        tr.appendChild(baseTd);
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderMultiTable(rows) {
+      multiBody.innerHTML = "";
+      if (!rows.length) {
+        clearTableBody(multiBody, "当前没有同时上榜 ≥ 2 个榜单的合约");
+        return;
+      }
+
+      rows.forEach((item, idx) => {
+        const tr = document.createElement("tr");
+
+        const symTd = document.createElement("td");
+        symTd.textContent = item.symbol;
+        tr.appendChild(symTd);
+
+        const countTd = document.createElement("td");
+        countTd.className = "ratio-cell ratio-strong";
+        countTd.textContent = String(item.lists.length);
+        tr.appendChild(countTd);
+
+        const listsTd = document.createElement("td");
+        listsTd.className = "ratio-cell muted";
+        listsTd.textContent = item.lists.join(" / ");
+        tr.appendChild(listsTd);
+
+        const frTd = document.createElement("td");
+        frTd.className =
+          "ratio-cell " + (item.annualized != null && item.annualized >= 0 ? "ratio-bull" : "ratio-bear");
+        frTd.textContent =
+          item.annualized != null ? formatPercent(item.annualized, 2) : "-";
+        tr.appendChild(frTd);
+
+        const oiTd = document.createElement("td");
+        oiTd.className =
+          "ratio-cell " + (item.changePct != null && item.changePct >= 0 ? "ratio-bull" : "ratio-bear");
+        oiTd.textContent =
+          item.changePct != null ? formatPercent(item.changePct, 2) : "-";
+        tr.appendChild(oiTd);
+
+        multiBody.appendChild(tr);
+      });
+    }
+
+    // ==== 新增：特殊突破榜单相关函数 ====
+    
+    // 更新配置信息显示
+    function updateBollConfigDisplay() {
+      const periodMap = {
+        '15m': '15分钟',
+        '1h': '1小时',
+        '4h': '4小时'
+      };
+      const periodText = periodMap[currentBollConfig.period] || currentBollConfig.period;
+      bollConfigInfo.textContent = `当前配置：Boll周期 ${periodText} | 时间范围 ${currentBollConfig.timeRange}小时 | 涨幅阈值 ${currentBollConfig.gainThreshold}%`;
+    }
+
+    // 更新最后刷新时间
+    function updateBollLastUpdateTime() {
+      const now = new Date();
+      bollLastUpdate.textContent = `最后更新：${formatTime(now.getTime())}`;
+    }
+
+    // 启动自动刷新
+    function startBollAutoRefresh() {
+      // 清除现有定时器
+      if (bollAutoRefreshTimer) {
+        clearInterval(bollAutoRefreshTimer);
+      }
+      // 设置30秒自动刷新
+      bollAutoRefreshTimer = setInterval(() => {
+        loadBollBreakData();
+      }, 30000); // 30秒
+    }
+
+    // 停止自动刷新
+    function stopBollAutoRefresh() {
+      if (bollAutoRefreshTimer) {
+        clearInterval(bollAutoRefreshTimer);
+        bollAutoRefreshTimer = null;
+      }
+    }
+    
+    // 获取24小时涨幅数据
+    async function fetch24hTickers() {
+      const res = await fetch(TICKER_24H_URL);
+      if (!res.ok) {
+        throw new Error(`获取24h行情失败: HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      if (!Array.isArray(data)) {
+        return [];
+      }
+      return data;
+    }
+
+    // 获取K线数据
+    async function fetchKlines(symbol, interval, limit) {
+      const url = new URL(KLINES_URL);
+      url.searchParams.set("symbol", symbol);
+      url.searchParams.set("interval", interval);
+      url.searchParams.set("limit", String(limit));
+      
+      const res = await fetch(url.toString());
+      if (!res.ok) {
+        console.warn(`获取 ${symbol} K线数据失败: HTTP ${res.status}`);
+        return null;
+      }
+      
+      try {
+        return await res.json();
+      } catch (e) {
+        console.warn(`解析 ${symbol} K线数据失败:`, e);
+        return null;
+      }
+    }
+
+    // 计算布林带中轨 (SMA)
+    function calculateBollMiddle(closes, period = 20) {
+      if (!closes || closes.length < period) return null;
+      const recentCloses = closes.slice(-period);
+      const sum = recentCloses.reduce((a, b) => a + b, 0);
+      return sum / period;
+    }
+
+    // 计算时间段内涨幅
+    function calculatePeriodGain(klines, hours) {
+      if (!klines || klines.length < 2) return null;
+      
+      // klines格式: [openTime, open, high, low, close, ...]
+      const latestClose = parseFloat(klines[klines.length - 1][4]);
+      
+      // 找到对应时间前的价格
+      const latestTime = klines[klines.length - 1][0];
+      const targetTime = latestTime - hours * 60 * 60 * 1000;
+      
+      let basePrice = null;
+      for (let i = 0; i < klines.length; i++) {
+        if (klines[i][0] >= targetTime) {
+          basePrice = parseFloat(klines[i][1]); // open price
+          break;
+        }
+      }
+      
+      if (!basePrice) {
+        basePrice = parseFloat(klines[0][1]);
+      }
+      
+      return ((latestClose - basePrice) / basePrice) * 100;
+    }
+
+    // 渲染特殊突破榜单
+    function renderBollBreakTable(tbody, rows) {
+      tbody.innerHTML = "";
+      if (!rows.length) {
+        clearTableBody(tbody, "没有符合条件的币种");
+        return;
+      }
+
+      rows.forEach((item, idx) => {
+        const tr = document.createElement("tr");
+
+        const rankTd = document.createElement("td");
+        const rankSpan = document.createElement("span");
+        rankSpan.className = "rank bottom";
+        rankSpan.textContent = String(idx + 1);
+
+        const symbolSpan = document.createElement("span");
+        symbolSpan.className = "symbol-cell";
+        symbolSpan.appendChild(rankSpan);
+        const textNode = document.createTextNode(" " + item.symbol);
+        symbolSpan.appendChild(textNode);
+
+        rankTd.appendChild(symbolSpan);
+        tr.appendChild(rankTd);
+
+        const gain24hTd = document.createElement("td");
+        gain24hTd.className = "ratio-cell ratio-strong ratio-bull";
+        gain24hTd.textContent = formatPercent(item.priceChangePercent, 2);
+        tr.appendChild(gain24hTd);
+
+        const periodGainTd = document.createElement("td");
+        periodGainTd.className = "ratio-cell ratio-strong ratio-bull";
+        periodGainTd.textContent = formatPercent(item.periodGain, 2);
+        tr.appendChild(periodGainTd);
+
+        const priceTd = document.createElement("td");
+        priceTd.className = "ratio-cell";
+        priceTd.textContent = item.currentPrice.toFixed(4);
+        tr.appendChild(priceTd);
+
+        const bollTd = document.createElement("td");
+        bollTd.className = "ratio-cell muted";
+        bollTd.textContent = item.bollMiddle.toFixed(4);
+        tr.appendChild(bollTd);
+
+        const distTd = document.createElement("td");
+        const distPct = ((item.currentPrice - item.bollMiddle) / item.bollMiddle) * 100;
+        distTd.className = "ratio-cell ratio-strong " + (distPct >= 0 ? "ratio-bull" : "ratio-bear");
+        distTd.textContent = formatPercent(distPct, 2);
+        tr.appendChild(distTd);
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    // 加载特殊突破榜单数据
+    async function loadBollBreakData() {
+      const bollPeriod = bollPeriodSelect.value;
+      const timeRange = parseInt(timeRangeInput.value) || 72;
+      const gainThreshold = parseFloat(gainThresholdInput.value) || 25;
+
+      // 更新当前配置
+      currentBollConfig = {
+        period: bollPeriod,
+        timeRange: timeRange,
+        gainThreshold: gainThreshold
+      };
+      updateBollConfigDisplay();
+
+      applyBollFilterBtn.disabled = true;
+      clearTableBody(bollBreakBody, "正在加载数据...");
+
+      try {
+        setStatus({
+          text: "正在获取24h涨幅数据...",
+          state: "loading",
+        });
+
+        // 1. 获取24h涨幅top30
+        const tickers = await fetch24hTickers();
+        const usdtTickers = tickers.filter(t => t.symbol.endsWith("USDT"));
+        const top30 = usdtTickers
+          .sort((a, b) => parseFloat(b.priceChangePercent) - parseFloat(a.priceChangePercent))
+          .slice(0, 30);
+
+        if (top30.length === 0) {
+          clearTableBody(bollBreakBody, "没有获取到24h涨幅数据");
+          return;
+        }
+
+        setStatus({
+          text: `正在分析 ${top30.length} 个币种...`,
+          state: "loading",
+        });
+
+        // 2. 对每个币种进行分析
+        const results = [];
+        
+        // 确定K线周期和需要的数量
+        let klinesInterval = "1h";
+        let klinesLimit = timeRange + 24; // 多取一些以确保覆盖时间范围
+        
+        if (bollPeriod === "15m") {
+          klinesInterval = "15m";
+          klinesLimit = Math.max(100, (timeRange * 4) + 20);
+        } else if (bollPeriod === "4h") {
+          klinesInterval = "4h";
+          klinesLimit = Math.max(50, Math.ceil(timeRange / 4) + 20);
+        }
+
+        for (const ticker of top30) {
+          try {
+            const klines = await fetchKlines(ticker.symbol, klinesInterval, klinesLimit);
+            if (!klines) continue;
+
+            const closes = klines.map(k => parseFloat(k[4]));
+            const currentPrice = parseFloat(ticker.lastPrice);
+            
+            // 计算Boll中轨
+            const bollMiddle = calculateBollMiddle(closes, 20);
+            if (!bollMiddle) continue;
+
+            // 计算时间段涨幅
+            const periodGain = calculatePeriodGain(klines, timeRange);
+            if (periodGain === null) continue;
+
+            // 筛选条件：
+            // 1. 时间段内涨幅超过阈值
+            // 2. 当前价格跌破Boll中轨
+            if (periodGain >= gainThreshold && currentPrice < bollMiddle) {
+              results.push({
+                symbol: ticker.symbol,
+                priceChangePercent: parseFloat(ticker.priceChangePercent),
+                periodGain: periodGain,
+                currentPrice: currentPrice,
+                bollMiddle: bollMiddle,
+              });
+            }
+          } catch (e) {
+            console.warn(`处理 ${ticker.symbol} 时出错:`, e);
+          }
+        }
+
+        // 按24h涨幅排序
+        results.sort((a, b) => b.priceChangePercent - a.priceChangePercent);
+
+        renderBollBreakTable(bollBreakBody, results);
+        
+        // 更新最后刷新时间
+        updateBollLastUpdateTime();
+
+        setStatus({
+          text: `特殊突破榜单已更新，共找到 ${results.length} 个符合条件的币种`,
+          state: "ok",
+        });
+
+      } catch (e) {
+        console.error(e);
+        clearTableBody(bollBreakBody, "加载失败");
+        setStatus({
+          text: "加载特殊突破榜单失败",
+          state: "error",
+          extra: `<strong>错误信息：</strong>${e.message || e}`,
+        });
+      } finally {
+        applyBollFilterBtn.disabled = false;
+      }
+    }
+
+    async function loadData() {
+      if (isLoading) return;
+      isLoading = true;
+      refreshBtn.disabled = true;
+
+      clearTableBody(frHighBody, "正在加载...");
+      clearTableBody(frLowBody, "正在加载...");
+      clearTableBody(oiUpBody, "正在加载...");
+      clearTableBody(oiDownBody, "正在加载...");
+      clearTableBody(multiBody, "正在计算综合上榜情况...");
+
+      setStatus({
+        text: "正在加载资金费率与持仓变化数据...",
+        state: "loading",
+      });
+
+      try {
+        const exchangeMeta = await fetchExchangeMeta();
+        const symbols = exchangeMeta.symbolsInfo.map((s) => s.symbol);
+
+        setStatus({
+          text: `共 ${symbols.length} 个指定品种，正在获取资金费率和持仓历史...`,
+          state: "loading",
+        });
+
+        const start = Date.now();
+        const [premiumList, oiChanges] = await Promise.all([
+          fetchPremiumIndexAll(),
+          fetchAllOpenInterestChanges(symbols),
+        ]);
+        const durationSec = ((Date.now() - start) / 1000).toFixed(1);
+
+        const { metaBySymbol } = exchangeMeta;
+
+        const frItems = [];
+        premiumList.forEach((p) => {
+          const info = metaBySymbol.get(p.symbol);
+          if (!info) return;
+
+          const cat = info.category || "other";
+
+          const fr = Number(p.lastFundingRate);
+          if (!Number.isFinite(fr)) return;
+
+          const annualized = fr * 3 * 365 * 100;
+
+          frItems.push({
+            symbol: p.symbol,
+            fundingRate: fr,
+            annualized,
+            nextFundingTime: p.nextFundingTime,
+            category: cat,
+            categoryLabel: "其他",
+          });
+        });
+
+        const oiItems = [];
+        oiChanges.forEach((c) => {
+          const info = metaBySymbol.get(c.symbol);
+          if (!info) return;
+          const cat = info.category || "other";
+
+          oiItems.push({
+            symbol: c.symbol,
+            changePct: c.changePct,
+            changeQty: c.changeQty,
+            currentQty: c.currentQty,
+            baseQty: c.baseQty,
+          });
+        });
+
+        if (!frItems.length && !oiItems.length) {
+          clearTableBody(frHighBody, "没有获取到资金费率数据");
+          clearTableBody(frLowBody, "没有获取到资金费率数据");
+          clearTableBody(oiUpBody, "没有获取到持仓变化数据");
+          clearTableBody(oiDownBody, "没有获取到持仓变化数据");
+          clearTableBody(multiBody, "没有获取到任何数据");
+          setStatus({
+            text: "没有获取到有效的数据，请稍后重试。",
+            state: "error",
+          });
+          return;
+        }
+
+        const frSortedHigh = [...frItems].sort((a, b) => b.annualized - a.annualized).slice(0, MAX_RANK);
+        const frSortedLow = [...frItems].sort((a, b) => a.annualized - b.annualized).slice(0, MAX_RANK);
+
+        const oiSortedUp = [...oiItems].sort((a, b) => b.changePct - a.changePct).slice(0, MAX_RANK);
+        const oiSortedDown = [...oiItems].sort((a, b) => a.changePct - b.changePct).slice(0, MAX_RANK);
+
+        renderFundingTable(frHighBody, frSortedHigh, true);
+        renderFundingTable(frLowBody, frSortedLow, false);
+        renderOiTable(oiUpBody, oiSortedUp, true);
+        renderOiTable(oiDownBody, oiSortedDown, false);
+
+        // 统计同时上榜 ≥ 2 榜单
+        const agg = new Map();
+        const addToAgg = (list, label) => {
+          list.forEach((item) => {
+            const key = item.symbol;
+            if (!agg.has(key)) {
+              agg.set(key, {
+                symbol: key,
+                lists: [],
+                annualized: null,
+                changePct: null,
+                category: item.category,
+                categoryLabel: item.categoryLabel,
+              });
+            }
+            const obj = agg.get(key);
+            if (!obj.lists.includes(label)) {
+              obj.lists.push(label);
+            }
+            if ("annualized" in item && item.annualized != null) {
+              obj.annualized = item.annualized;
+            }
+            if ("changePct" in item && item.changePct != null) {
+              obj.changePct = item.changePct;
+            }
+          });
+        };
+
+        addToAgg(frSortedHigh, "资金费率最高Top10");
+        addToAgg(frSortedLow, "资金费率最低Top10");
+        addToAgg(oiSortedUp, "持仓增加Top10");
+        addToAgg(oiSortedDown, "持仓减少Top10");
+
+        const multiList = Array.from(agg.values())
+          .filter((x) => x.lists.length >= 2)
+          .sort((a, b) => b.lists.length - a.lists.length);
+
+        renderMultiTable(multiList);
+
+        const now = new Date();
+        lastUpdatedEl.textContent =
+          "最后更新：" + formatTime(now.getTime()) + `（接口耗时约 ${durationSec} 秒）`;
+
+        setStatus({
+          text: `已完成 ${symbols.length} 个 USDT 永续品种的资金费率与持仓变化统计。`,
+          state: "ok",
+          extra: `<strong>范围：</strong>全部 USDT 本位永续期货 &nbsp;|&nbsp; <strong>榜单：</strong>资金费率高/低Top10 + 持仓增/减Top10 + 综合上榜`,
+        });
+      } catch (e) {
+        console.error(e);
+        clearTableBody(frHighBody, "加载失败");
+        clearTableBody(frLowBody, "加载失败");
+        clearTableBody(oiUpBody, "加载失败");
+        clearTableBody(oiDownBody, "加载失败");
+        clearTableBody(multiBody, "加载失败");
+        setStatus({
+          text: "加载失败，请检查网络或稍后重试。",
+          state: "error",
+          extra: `<strong>错误信息：</strong>${e.message || e}`,
+        });
+      } finally {
+        isLoading = false;
+        refreshBtn.disabled = false;
+      }
+    }
+
+    refreshBtn.addEventListener("click", () => {
+      loadData();
+    });
+
+    applyBollFilterBtn.addEventListener("click", () => {
+      // 重新加载数据并重启自动刷新
+      loadBollBreakData();
+      startBollAutoRefresh();
+    });
+
+    window.addEventListener("load", () => {
+      loadData();
+      // 页面加载时自动加载特殊突破榜单（使用默认配置）
+      updateBollConfigDisplay();
+      loadBollBreakData();
+      // 启动自动刷新
+      startBollAutoRefresh();
+    });
+  </script>
+</body>
+</html>
+

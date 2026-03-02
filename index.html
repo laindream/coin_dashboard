@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>币安USDT永续期货 贵金属 / 美股期货资金费率排行</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      color-scheme: dark light;
+      --bg: #050816;
+      --bg-alt: #0b1020;
+      --card-bg: #111827;
+      --border: #1f2937;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.15);
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --warning: #eab308;
+      --shadow-soft: 0 18px 45px rgba(15, 23, 42, 0.75);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+      background: radial-gradient(circle at top, #0b1120 0, #020617 55%, #000 100%);
+      color: var(--text);
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.95), rgba(3, 7, 18, 0.98));
+      border-radius: 24px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      box-shadow: var(--shadow-soft);
+      padding: 20px 20px 18px;
+      backdrop-filter: blur(18px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .container::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(59, 130, 246, 0.14), transparent 55%),
+        radial-gradient(circle at 100% 0%, rgba(16, 185, 129, 0.16), transparent 55%),
+        radial-gradient(circle at 50% 115%, rgba(244, 114, 182, 0.1), transparent 55%);
+      opacity: 0.75;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .title-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 650;
+      letter-spacing: 0.03em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      color: var(--muted);
+      background: radial-gradient(circle at 0 0, rgba(59, 130, 246, 0.3), transparent 65%);
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .field-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 4px 8px;
+      border-radius: 999px;
+      background-color: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(55, 65, 81, 0.9);
+    }
+
+    select {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 12px;
+      padding: 3px 4px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    select option {
+      color: #0f172a;
+    }
+
+    button {
+      border-radius: 999px;
+      border: 1px solid rgba(37, 99, 235, 0.8);
+      background: radial-gradient(circle at 0 0, rgba(96, 165, 250, 0.35), transparent 65%);
+      color: #dbeafe;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.6), 0 8px 18px rgba(15, 23, 42, 0.9);
+      transition: transform 0.08s ease-out, box-shadow 0.08s ease-out, background 0.12s ease-out;
+      white-space: nowrap;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.3), 0 12px 28px rgba(15, 23, 42, 0.95);
+      background: radial-gradient(circle at 0 0, rgba(129, 140, 248, 0.4), transparent 65%);
+    }
+
+    button:active {
+      transform: translateY(0);
+      box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.5), 0 6px 16px rgba(15, 23, 42, 0.9);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: default;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .button-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: radial-gradient(circle, #22c55e, #16a34a);
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.45), 0 0 12px rgba(34, 197, 94, 0.9);
+    }
+
+    .status-line {
+      margin: 8px 0 10px;
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .status-main {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-indicator {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: radial-gradient(circle, #22c55e, #16a34a);
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.35), 0 0 12px rgba(34, 197, 94, 0.85);
+    }
+
+    .status-indicator.loading {
+      background: radial-gradient(circle, #eab308, #ca8a04);
+      box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.3), 0 0 10px rgba(234, 179, 8, 0.85);
+    }
+
+    .status-indicator.error {
+      background: radial-gradient(circle, #ef4444, #b91c1c);
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.3), 0 0 10px rgba(239, 68, 68, 0.9);
+    }
+
+    .status-extra {
+      font-size: 11px;
+      opacity: 0.9;
+    }
+
+    .status-extra strong {
+      font-weight: 600;
+      color: #e5e7eb;
+    }
+
+    .tables {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    @media (max-width: 900px) {
+      .tables {
+        grid-template-columns: 1fr;
+      }
+
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .controls {
+        justify-content: flex-start;
+      }
+    }
+
+    .panel {
+      background: radial-gradient(circle at 0 0, rgba(59, 130, 246, 0.12), transparent 62%),
+        radial-gradient(circle at 100% 0, rgba(236, 72, 153, 0.16), transparent 52%),
+        linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(3, 7, 18, 0.98));
+      border-radius: 18px;
+      border: 1px solid rgba(55, 65, 81, 0.95);
+      box-shadow: inset 0 1px 0 rgba(148, 163, 184, 0.32),
+        0 14px 28px rgba(15, 23, 42, 0.92);
+      padding: 10px 10px 8px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .panel.secondary {
+      background: radial-gradient(circle at 0 0, rgba(56, 189, 248, 0.15), transparent 60%),
+        radial-gradient(circle at 100% 0, rgba(34, 197, 94, 0.16), transparent 50%),
+        linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(2, 6, 23, 0.98));
+    }
+
+    .panel::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% -40%, rgba(248, 250, 252, 0.16), transparent 70%);
+      mix-blend-mode: soft-light;
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .panel-title {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .panel-title-main {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .panel-title-sub {
+      font-size: 11px;
+      color: rgba(209, 213, 219, 0.8);
+    }
+
+    .chip {
+      font-size: 10px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.75);
+      background-color: rgba(15, 23, 42, 0.9);
+      color: rgba(209, 213, 219, 0.95);
+      white-space: nowrap;
+    }
+
+    .chip-bullish {
+      border-color: rgba(34, 197, 94, 0.85);
+      background: radial-gradient(circle, rgba(34, 197, 94, 0.23), rgba(15, 23, 42, 0.96));
+      color: #bbf7d0;
+    }
+
+    .chip-bearish {
+      border-color: rgba(239, 68, 68, 0.9);
+      background: radial-gradient(circle, rgba(239, 68, 68, 0.22), rgba(15, 23, 42, 0.96));
+      color: #fecaca;
+    }
+
+    .table-wrapper {
+      border-radius: 12px;
+      background-color: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(31, 41, 55, 0.95);
+      box-shadow: inset 0 1px 0 rgba(148, 163, 184, 0.24);
+      overflow: hidden;
+      position: relative;
+      z-index: 1;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+
+    thead {
+      background: linear-gradient(90deg, rgba(15, 23, 42, 0.98), rgba(15, 23, 42, 0.9));
+    }
+
+    th,
+    td {
+      padding: 6px 8px;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    th {
+      font-weight: 550;
+      font-size: 11px;
+      color: rgba(209, 213, 219, 0.9);
+      border-bottom: 1px solid rgba(31, 41, 55, 0.95);
+    }
+
+    th:first-child,
+    td:first-child {
+      text-align: left;
+    }
+
+    tr:nth-child(even) td {
+      background-color: rgba(15, 23, 42, 0.92);
+    }
+
+    tr:nth-child(odd) td {
+      background-color: rgba(15, 23, 42, 0.98);
+    }
+
+    tr:hover td {
+      background-color: rgba(30, 64, 175, 0.65);
+    }
+
+    .symbol-cell {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 550;
+      letter-spacing: 0.02em;
+    }
+
+    .rank {
+      font-size: 10px;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #e5e7eb;
+      background-color: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(75, 85, 99, 0.9);
+    }
+
+    .rank.top {
+      background: radial-gradient(circle at 30% 0, rgba(250, 204, 21, 0.2), rgba(15, 23, 42, 0.98));
+      border-color: rgba(250, 204, 21, 0.85);
+      color: #facc15;
+    }
+
+    .rank.bottom {
+      background: radial-gradient(circle at 30% 0, rgba(248, 113, 113, 0.18), rgba(15, 23, 42, 0.98));
+      border-color: rgba(248, 113, 113, 0.85);
+      color: #fecaca;
+    }
+
+    .ratio-cell {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ratio-strong {
+      font-weight: 600;
+      color: #f97316;
+    }
+
+    .ratio-bull {
+      color: #22c55e;
+    }
+
+    .ratio-bear {
+      color: #f97316;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .tag {
+      font-size: 9px;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background-color: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      color: rgba(209, 213, 219, 0.9);
+      text-transform: uppercase;
+    }
+
+    .footer {
+      margin-top: 10px;
+      font-size: 10px;
+      color: rgba(148, 163, 184, 0.9);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+    }
+
+    .footer strong {
+      color: rgba(226, 232, 240, 0.95);
+    }
+
+    .hint {
+      font-size: 10px;
+      color: rgba(148, 163, 184, 0.95);
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+  <script>
+    // 打开 index.html 时自动跳转到综合榜单页面
+    window.location.href = 'dashboard.html';
+  </script>
+  <div class="container">
+    <header>
+      <div class="title-block">
+        <h1>
+          币安USDT永续 贵金属 / 美股期货资金费率排行
+          <span class="badge">Funding Rate & Annualized</span>
+        </h1>
+        <p class="subtitle">
+          通过 Binance 公开期货 API 统计指定贵金属（XPT/XAG/XPD/XAU）和美股期货（MSTR/COIN/CRCL/HOOD/INTC/PLTR/AMZN/TSLA）的最新资金费率及年化水平，按高低排序。
+        </p>
+      </div>
+      <div class="controls">
+        <div class="field-group">
+          <span>标的类别</span>
+          <select id="categorySelect">
+            <option value="all" selected>全部（贵金属 + 美股）</option>
+            <option value="stock">美股期货</option>
+            <option value="metal">贵金属期货</option>
+          </select>
+        </div>
+        <button id="refreshBtn">
+          <span class="button-dot"></span>
+          <span>刷新数据</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="status-line">
+      <div class="status-main">
+        <span id="statusIndicator" class="status-indicator loading"></span>
+        <span id="statusText">正在加载交易对列表...</span>
+      </div>
+      <div class="status-extra">
+        <span id="metaInfo">—</span>
+      </div>
+    </div>
+
+    <div class="tables">
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <div class="panel-title-main">
+              资金费率列表（按年化排序）
+              <span class="chip chip-bullish">共 12 个品种</span>
+            </div>
+            <div class="panel-title-sub">
+              显示指定贵金属 / 美股 USDT 永续期货的最新 8 小时资金费率与年化资金费率，并按年化从高到低排序。
+            </div>
+          </div>
+          <span class="tag">Funding Rate Ranking</span>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>交易对</th>
+                <th>最新资金费率(8h)</th>
+                <th>年化资金费率</th>
+                <th>下次结算时间</th>
+                <th>类别</th>
+              </tr>
+            </thead>
+            <tbody id="topTableBody">
+              <tr>
+                <td colspan="5" class="muted" style="text-align: center; padding: 10px;">
+                  正在加载...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <div class="footer">
+      <div>
+        <strong>说明：</strong>
+        数据来源 Binance USDT 永续期货公开 API：
+        资金费率与溢价指数（Premium Index, <code>premiumIndex</code>）。
+      </div>
+      <div>
+        <span id="lastUpdated">最后更新：—</span>
+      </div>
+    </div>
+    <div class="hint">
+      提示：此页面为纯前端静态页面，直接打开本地 <code>index.html</code> 即可使用，无需后端服务。
+    </div>
+  </div>
+
+  <script>
+    // ==== 基本配置 ====
+    const EXCHANGE_INFO_URL = "https://fapi.binance.com/fapi/v1/exchangeInfo";
+    const PREMIUM_INDEX_URL = "https://fapi.binance.com/fapi/v1/premiumIndex";
+    const MAX_RANK = 20;
+
+    // 仅关注的品种白名单
+    const METAL_SYMBOLS = new Set([
+      "XPTUSDT",
+      "XAGUSDT",
+      "XPDUSDT",
+      "XAUUSDT",
+    ]);
+
+    const STOCK_SYMBOLS = new Set([
+      "MSTRUSDT",
+      "COINUSDT",
+      "CRCLUSDT",
+      "HOODUSDT",
+      "INTCUSDT",
+      "PLTRUSDT",
+      "AMZNUSDT",
+      "TSLAUSDT",
+    ]);
+
+    let cachedExchangeMeta = null;
+    let isLoading = false;
+
+    const categorySelect = document.getElementById("categorySelect");
+    const refreshBtn = document.getElementById("refreshBtn");
+    const statusIndicator = document.getElementById("statusIndicator");
+    const statusText = document.getElementById("statusText");
+    const metaInfo = document.getElementById("metaInfo");
+    const lastUpdatedEl = document.getElementById("lastUpdated");
+    const topTableBody = document.getElementById("topTableBody");
+
+    function setStatus({ text, state = "loading", extra = "" }) {
+      statusText.textContent = text;
+      statusIndicator.classList.remove("loading", "error");
+      if (state === "loading") {
+        statusIndicator.classList.add("loading");
+      } else if (state === "error") {
+        statusIndicator.classList.add("error");
+      }
+      metaInfo.innerHTML = extra || "—";
+    }
+
+    function formatPercent(value) {
+      const num = Number(value);
+      if (!Number.isFinite(num)) return "-";
+      return num.toFixed(4) + "%";
+    }
+
+    function formatTime(ts) {
+      if (!ts) return "-";
+      const d = new Date(ts);
+      if (Number.isNaN(d.getTime())) return "-";
+      const pad = (n) => String(n).padStart(2, "0");
+      const Y = d.getFullYear();
+      const M = pad(d.getMonth() + 1);
+      const D = pad(d.getDate());
+      const h = pad(d.getHours());
+      const m = pad(d.getMinutes());
+      return `${Y}-${M}-${D} ${h}:${m}`;
+    }
+
+    async function fetchExchangeMeta() {
+      if (cachedExchangeMeta) return cachedExchangeMeta;
+
+      setStatus({
+        text: "正在从 Binance 获取 USDT 永续期货合约信息...",
+        state: "loading",
+      });
+
+      const res = await fetch(EXCHANGE_INFO_URL);
+      if (!res.ok) {
+        throw new Error(`获取交易对失败: HTTP ${res.status}`);
+      }
+      const data = await res.json();
+
+      const symbolsInfo =
+        (data.symbols || [])
+          .filter(
+            (s) =>
+              (METAL_SYMBOLS.has(s.symbol) || STOCK_SYMBOLS.has(s.symbol))
+          );
+
+      const metaBySymbol = new Map();
+      symbolsInfo.forEach((s) => {
+        let category = "other";
+        if (METAL_SYMBOLS.has(s.symbol)) {
+          category = "metal";
+        } else if (STOCK_SYMBOLS.has(s.symbol)) {
+          category = "stock";
+        }
+        metaBySymbol.set(s.symbol, {
+          symbol: s.symbol,
+          baseAsset: s.baseAsset,
+          quoteAsset: s.quoteAsset,
+          underlyingType: s.underlyingType,
+          category,
+        });
+      });
+
+      cachedExchangeMeta = {
+        symbolsInfo,
+        metaBySymbol,
+      };
+      return cachedExchangeMeta;
+    }
+
+    async function fetchPremiumIndexAll() {
+      const res = await fetch(PREMIUM_INDEX_URL);
+      if (!res.ok) {
+        throw new Error(`获取资金费率失败: HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      if (!Array.isArray(data)) {
+        return [];
+      }
+      return data;
+    }
+
+    function clearTableBody(tbody, message = "无数据") {
+      tbody.innerHTML = "";
+      const tr = document.createElement("tr");
+      const td = document.createElement("td");
+      td.colSpan = 5;
+      td.textContent = message;
+      td.style.textAlign = "center";
+      td.className = "muted";
+      td.style.padding = "10px";
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+    }
+
+    function renderTable(tbody, rows, isTopTable) {
+      tbody.innerHTML = "";
+      if (!rows.length) {
+        clearTableBody(tbody, "当前筛选条件下暂无数据");
+        return;
+      }
+
+      rows.forEach((item, idx) => {
+        const tr = document.createElement("tr");
+
+        const rankTd = document.createElement("td");
+        const rankSpan = document.createElement("span");
+        rankSpan.className =
+          "rank " + (isTopTable ? "top" : "bottom");
+        rankSpan.textContent = String(idx + 1);
+
+        const symbolSpan = document.createElement("span");
+        symbolSpan.className = "symbol-cell";
+        symbolSpan.appendChild(rankSpan);
+        const textNode = document.createTextNode(" " + item.symbol);
+        symbolSpan.appendChild(textNode);
+
+        rankTd.appendChild(symbolSpan);
+        tr.appendChild(rankTd);
+
+        const frTd = document.createElement("td");
+        frTd.className =
+          "ratio-cell ratio-strong " + (item.fundingRate >= 0 ? "ratio-bull" : "ratio-bear");
+        frTd.textContent = formatPercent(item.fundingRate * 100);
+        tr.appendChild(frTd);
+
+        const annualTd = document.createElement("td");
+        annualTd.className =
+          "ratio-cell ratio-strong " + (item.annualized >= 0 ? "ratio-bull" : "ratio-bear");
+        annualTd.textContent = formatPercent(item.annualized);
+        tr.appendChild(annualTd);
+
+        const nextTd = document.createElement("td");
+        nextTd.className = "ratio-cell muted";
+        nextTd.textContent = formatTime(item.nextFundingTime);
+        tr.appendChild(nextTd);
+
+        const catTd = document.createElement("td");
+        catTd.className = "ratio-cell muted";
+        catTd.textContent = item.categoryLabel;
+        tr.appendChild(catTd);
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function loadData() {
+      if (isLoading) return;
+      isLoading = true;
+      refreshBtn.disabled = true;
+
+      const category = categorySelect.value || "all";
+
+      clearTableBody(topTableBody, "正在加载...");
+      setStatus({
+        text: "正在加载股票/贵金属期货的资金费率数据...",
+        state: "loading",
+      });
+
+      try {
+        const [exchangeMeta, premiumList] = await Promise.all([
+          fetchExchangeMeta(),
+          fetchPremiumIndexAll(),
+        ]);
+
+        const { metaBySymbol } = exchangeMeta;
+
+        const items = [];
+        premiumList.forEach((p) => {
+          const info = metaBySymbol.get(p.symbol);
+          if (!info) return;
+
+          const cat = info.category || "other";
+          if (category === "stock" && cat !== "stock") return;
+          if (category === "metal" && cat !== "metal") return;
+          if (category === "all" && !(cat === "stock" || cat === "metal")) return;
+
+          const fr = Number(p.lastFundingRate);
+          if (!Number.isFinite(fr)) return;
+
+          // 资金费率为 8 小时一档，年化估算：fr * 3 * 365
+          const annualized = fr * 3 * 365 * 100;
+
+          items.push({
+            symbol: p.symbol,
+            fundingRate: fr, // 小数，比如 0.0001 -> 0.01%
+            annualized,
+            nextFundingTime: p.nextFundingTime,
+            category: cat,
+            categoryLabel: cat === "stock" ? "美股" : cat === "metal" ? "贵金属" : "其他",
+          });
+        });
+
+        if (!items.length) {
+          clearTableBody(topTableBody, "当前筛选条件下没有符合的合约或暂无资金费率数据");
+          setStatus({
+            text: "没有获取到有效的资金费率数据，请尝试切换筛选条件或稍后重试。",
+            state: "error",
+            extra: `<strong>可能原因：</strong>该类别下暂未有合约 / Binance API 限流 / 暂时不可用`,
+          });
+          return;
+        }
+
+        const sortedByAnnual = [...items].sort((a, b) => b.annualized - a.annualized);
+        renderTable(topTableBody, sortedByAnnual, true);
+
+        const now = new Date();
+        lastUpdatedEl.textContent =
+          "最后更新：" + formatTime(now.getTime());
+
+        setStatus({
+          text: `已加载 ${items.length} 个合约的资金费率数据。`,
+          state: "ok",
+          extra: `<strong>筛选类别：</strong>${
+            category === "all" ? "全部贵金属 + 美股" : category === "stock" ? "美股" : "贵金属"
+          } &nbsp;|&nbsp; <strong>排序依据：</strong>年化资金费率`,
+        });
+      } catch (e) {
+        console.error(e);
+        clearTableBody(topTableBody, "加载失败");
+        setStatus({
+          text: "加载失败，请检查网络或稍后重试。",
+          state: "error",
+          extra: `<strong>错误信息：</strong>${e.message || e}`,
+        });
+      } finally {
+        isLoading = false;
+        refreshBtn.disabled = false;
+      }
+    }
+
+    refreshBtn.addEventListener("click", () => {
+      loadData();
+    });
+
+    categorySelect.addEventListener("change", () => {
+      loadData();
+    });
+
+    // 页面加载完成后自动拉取一次数据
+    window.addEventListener("load", () => {
+      loadData();
+    });
+  </script>
+</body>
+</html>
+
